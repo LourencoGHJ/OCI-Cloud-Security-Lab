@@ -39,3 +39,19 @@ def test_secure_fixture_has_no_findings(tmp_path: Path):
         encoding="utf-8",
     )
     assert scan_path(tmp_path) == []
+
+
+def test_scans_nested_terraform_files(tmp_path: Path):
+    nested = tmp_path / "modules" / "network"
+    nested.mkdir(parents=True)
+    (nested / "main.tf").write_text(
+        'resource "aws_security_group" "open" {\n'
+        '  ingress { cidr_blocks = ["0.0.0.0/0"] }\n}\n',
+        encoding="utf-8",
+    )
+    assert len(scan_path(tmp_path)) == 1
+
+
+def test_ignores_non_terraform_files(tmp_path: Path):
+    (tmp_path / "notes.txt").write_text("public-read", encoding="utf-8")
+    assert scan_path(tmp_path) == []
