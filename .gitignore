@@ -15,4 +15,4 @@ venv/
 crash.log
 .DS_Store
 Thumbs.db
-reports/\n
+reports/
