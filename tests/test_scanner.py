@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from clouds​​entinel.scanner import scan_path
+from cloud_ci.scanner import scan_path
 
 
 def test_detects_public_s3_acl(tmp_path: Path):
