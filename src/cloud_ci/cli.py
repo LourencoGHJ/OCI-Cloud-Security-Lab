@@ -1,8 +1,8 @@
 """Command-line entry point for Cloud CI."""
 
-import argparse
-from pathlib import Path
 import sys
+from pathlib import Path
+import argparse
 
 from cloud_ci.reporters import render_html, render_json, render_sarif, write_report
 from cloud_ci.scanner import scan_project
@@ -47,8 +47,11 @@ def main() -> int:
         output = render_html(result)
     else:
         lines = [
-            f"Cloud CI: scanned {len(result.scanned_files)} Terraform file(s); "
-            f"{len(result.findings)} finding(s); {len(result.diagnostics)} diagnostic(s)."
+            (
+                f"Cloud CI: scanned {len(result.scanned_files)} Terraform file(s); "
+                f"{len(result.findings)} finding(s); {len(result.diagnostics)} diagnostic(s)."
+            )
+        ]
         ]
         for item in result.findings:
             location = f"{item.file_path}:{item.line}" if item.line else item.file_path
