@@ -1,7 +1,7 @@
 """Offline Terraform security checks with provider-specific policy modules."""
 
-from pathlib import Path
 import re
+from pathlib import Path
 
 from cloud_ci.models import Diagnostic, Finding, ScanResult
 from cloud_ci.policies.aws import scan_aws_resource
