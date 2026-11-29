@@ -35,3 +35,21 @@ def test_braces_inside_comments_and_strings_do_not_close_resource(tmp_path: Path
 
     assert len(findings) == 1
     assert findings[0].line == 4
+
+def test_detects_public_ipv6_security_group_range(tmp_path: Path):
+    source = tmp_path / "ipv6.tf"
+    source.write_text(
+        'resource "aws_security_group" "ipv6" {\n'
+        '  ingress {\n'
+        '    ipv6_cidr_blocks = ["::/0"]\n'
+        '  }\n'
+        '}\n',
+        encoding="utf-8",
+    )
+
+    findings = scan_path(tmp_path)
+
+    assert len(findings) == 1
+    assert findings[0].rule_id == "CS-AWS-001"
+    assert findings[0].line == 3
+    assert findings[0].evidence == 'ipv6_cidr_blocks = ["::/0"]'
