@@ -111,26 +111,6 @@ The scanner CLI will be documented here as the first functional milestone is imp
 
 CloudSentinel is an **offline static analysis tool** in its initial phase. It does not connect to cloud accounts, deploy resources, collect credentials, or modify infrastructure. Findings are based on inspected repository content and must be validated against the target provider and deployed environment.
 
-## Development principles
-
-1. **Evidence over claims:** each detection must have a test fixture and regression test.
-2. **Explainability:** every finding includes the affected file, rule ID, severity, rationale, and remediation.
-3. **Safe by default:** no cloud deployment or destructive action in the default workflow.
-4. **Provider-aware:** provider-specific rules must identify their scope and limitations.
-5. **Reproducibility:** local tests and CI must produce consistent results.
-6. **Attribution:** external projects may inform design, but code and documentation in this repository will be independently implemented and properly attributed.
-
-## Roadmap
-
-- [x] Define project scope and architecture.
-- [ ] Implement Terraform file discovery and parser integration.
-- [ ] Implement first security rules and test fixtures.
-- [ ] Add JSON reporting and exit codes.
-- [ ] Add SARIF output and GitHub Actions gate.
-- [ ] Add HTML report and risk summary.
-- [ ] Add OCI-focused examples and threat model.
-- [ ] Document validation results and limitations.
-
 ## License
 
 MIT. See [LICENSE](LICENSE).
