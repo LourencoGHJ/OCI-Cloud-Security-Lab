@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from pathlib import Path
 
 from cloud_ci.models import Finding, ScanResult, Severity
@@ -36,9 +37,7 @@ def test_sarif_report_has_version_and_location():
 
 def test_html_report_escapes_untrusted_content():
     result = sample_result()
-    malicious = result.findings[0].__class__(
-        **{**result.findings[0].to_dict(), "title": "<script>alert(1)</script>"}
-    )
+    malicious = replace(result.findings[0], title="<script>alert(1)</script>")
     safe_result = ScanResult((malicious,), (), result.scanned_files)
     html = render_html(safe_result)
     assert "<script>" not in html
