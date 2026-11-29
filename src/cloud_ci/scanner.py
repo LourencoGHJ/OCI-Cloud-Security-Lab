@@ -4,8 +4,8 @@ The first version deliberately uses conservative, transparent checks. It is not 
 complete HCL semantic analyzer and does not replace provider-native validation.
 """
 
-from pathlib import Path
 import re
+from pathlib import Path
 
 from cloud_ci.models import Finding, Severity
 
