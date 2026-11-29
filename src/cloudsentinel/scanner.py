@@ -5,7 +5,7 @@ from typing import Any
 
 import hcl2
 
-from clouds​​entinel.models import Finding, Severity
+from cloudsentinel.models import Finding, Severity
 
 
 def _resource_blocks(document: dict[str, Any]):
@@ -54,7 +54,7 @@ def scan_terraform_file(path: Path) -> list[Finding]:
     try:
         with path.open("r", encoding="utf-8") as source:
             document = hcl2.load(source)
-    except (OSError, UnicodeError, hcl2.exceptions.ParseError):
+    except Exception:  # HCL parser errors are provider/library-specific.
         return []
 
     findings: list[Finding] = []
