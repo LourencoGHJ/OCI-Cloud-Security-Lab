@@ -1,16 +1,16 @@
-# Architecture overview
+# Cloud CI — Architecture overview
 
 ## System boundary
 
-CloudSentinel v0.1 is an offline static analysis tool. It reads Terraform files from a local directory and produces findings. It does not authenticate to a cloud provider, query live resources, deploy infrastructure, or modify source files.
+Cloud CI is an offline static analysis tool. It reads Terraform files from a local directory and produces explainable security findings. It does not authenticate to cloud providers, query live resources, deploy infrastructure, or modify source files.
 
 ## Processing flow
 
-1. CLI validates the input directory.
-2. Scanner discovers `.tf` files.
-3. Initial rule set inspects supported resource blocks.
-4. Each violation becomes a normalized Finding.
-5. CLI renders text or JSON.
+1. The CLI validates the input directory.
+2. The scanner discovers Terraform `.tf` files recursively.
+3. The initial rule set inspects supported AWS resource patterns.
+4. Each violation becomes a normalized `Finding`.
+5. The CLI renders text or JSON output.
 6. The configured severity threshold determines the process exit code.
 
 ## Trust boundaries
@@ -22,4 +22,4 @@ CloudSentinel v0.1 is an offline static analysis tool. It reads Terraform files 
 
 ## Current limitations
 
-The first scanner uses a deliberately small brace-balanced extractor for controlled fixtures. It does not fully parse HCL, resolve variables, evaluate modules, process dynamic blocks, or understand provider defaults. Detection results must not be treated as proof that a deployed environment is secure. A parser-backed implementation is a planned improvement.
+The current scanner uses deliberately narrow source-pattern checks. It does not fully parse HCL, resolve variables, evaluate modules, process dynamic blocks, or understand provider defaults. Detection results must not be treated as proof that a deployed environment is secure.
