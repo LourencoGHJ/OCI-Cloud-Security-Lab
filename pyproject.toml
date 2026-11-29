@@ -3,9 +3,9 @@ requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "cloudsentinel"
+name = "cloud-ci"
 version = "0.1.0"
-description = "Cloud security posture and Infrastructure-as-Code assurance scanner"
+description = "Offline cloud infrastructure security scanner and CI assurance toolkit"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
@@ -13,14 +13,10 @@ authors = [{ name = "Guilherme Faria" }]
 dependencies = []
 
 [project.optional-dependencies]
-dev = [
-  "pytest>=8.0",
-  "ruff>=0.6",
-  "python-hcl2>=4.3",
-]
+dev = ["pytest>=8.0", "ruff>=0.6"]
 
 [project.scripts]
-cloudsentinel = "cloudsentinel.cli:main"
+cloud-ci = "cloud_ci.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
