@@ -21,7 +21,7 @@ Infrastructure as Code, Python automation, security testing, and CI/CD.
 
 - Recursively discover Terraform `.tf` files.
 - Detect selected risky AWS source configurations:
-  - `CS-AWS-001`: an AWS security group contains `0.0.0.0/0` in `cidr_blocks`.
+  - `CS-AWS-001`: an AWS security group contains `0.0.0.0/0` in `cidr_blocks` or `::/0` in `ipv6_cidr_blocks`.
   - `CS-AWS-002`: an S3 bucket resource uses a `public-read` or `public-read-write` ACL.
   - `CS-AWS-003`: an RDS instance sets `publicly_accessible = true`.
 - Include evidence, resource address, source file, and remediation guidance in findings.
@@ -42,6 +42,9 @@ flowchart TD
     E --> F[Text / JSON / SARIF / HTML]
     E --> G[CI exit status]
 ```
+
+Provider-specific checks are isolated under `src/cloud_ci/policies/`; the AWS policy
+catalogue and policy-engine design are documented under `docs/`.
 
 The current extractor handles balanced resource blocks and ignores braces inside
 quoted strings and comments. It does **not** fully interpret HCL expressions,
