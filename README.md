@@ -1,11 +1,11 @@
 
-### Cloud Security Posture & Infrastructure Assurance Platform
+### Cloud Infrastructure Security & Continuous Integration
 
 [![CI](https://github.com/LourencoGHJ/OCI-Cloud-Security-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/LourencoGHJ/OCI-Cloud-Security-Lab/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-CloudSentinel is an open-source cloud security engineering lab that validates Infrastructure-as-Code (IaC), detects risky cloud configurations, enforces security guardrails, and produces machine-readable findings and human-readable audit reports.
+Cloud CI is an open-source cloud security engineering lab that validates Infrastructure-as-Code (IaC), detects risky cloud configurations, enforces security guardrails, and produces machine-readable findings and human-readable audit reports.
 
 The project is designed to demonstrate practical skills across **Cloud Security, DevSecOps, Infrastructure as Code, security automation, and risk reporting** without requiring a paid cloud account for its core test suite.
 
@@ -13,7 +13,7 @@ The project is designed to demonstrate practical skills across **Cloud Security,
 
 ## Why this project exists
 
-Cloud environments are frequently exposed by preventable configuration mistakes: public storage, unrestricted ingress, weak identity policies, disabled logging, and unencrypted data. CloudSentinel aims to catch these issues before infrastructure is deployed.
+Cloud environments are frequently exposed by preventable configuration mistakes: public storage, unrestricted ingress, weak identity policies, disabled logging, and unencrypted data. Cloud CI aims to catch these issues before infrastructure is deployed.
 
 ## Core capabilities (roadmap)
 
@@ -32,7 +32,7 @@ Cloud environments are frequently exposed by preventable configuration mistakes:
 
 ```mermaid
 flowchart TD
-    A[Terraform / IaC repository] --> B[CloudSentinel CLI]
+    A[Terraform / IaC repository] --> B[Cloud CI CLI]
     B --> C[File discovery and parsing]
     C --> D[Security policy engine]
     D --> E[Findings and risk scores]
@@ -49,7 +49,7 @@ flowchart TD
 - **pytest** — automated regression tests.
 - **GitHub Actions** — continuous integration and security gate.
 - **JSON / SARIF / HTML** — interoperable findings and reporting.
-- **Checkov / Trivy / Gitleaks** — planned complementary scanners; CloudSentinel will focus on explainable custom checks rather than wrapping tools without adding value.
+- **Checkov / Trivy / Gitleaks** — planned complementary scanners; Cloud CI will focus on explainable custom checks rather than wrapping tools without adding value.
 
 ## Repository layout
 
@@ -109,7 +109,7 @@ The scanner CLI will be documented here as the first functional milestone is imp
 
 ## Security model
 
-CloudSentinel is an **offline static analysis tool** in its initial phase. It does not connect to cloud accounts, deploy resources, collect credentials, or modify infrastructure. Findings are based on inspected repository content and must be validated against the target provider and deployed environment.
+Cloud CI is an **offline static analysis tool** in its initial phase. It does not connect to cloud accounts, deploy resources, collect credentials, or modify infrastructure. Findings are based on inspected repository content and must be validated against the target provider and deployed environment.
 
 ## License
 
