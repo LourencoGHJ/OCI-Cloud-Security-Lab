@@ -164,7 +164,7 @@ def scan_project(root: Path) -> ScanResult:
             continue
 
         scanned.append(str(path))
-        for resource_type, resource_name, _body, line, valid in _resources(text):
+        for resource_type, resource_name, _body, _line, valid in _resources(text):
             if not valid:
                 diagnostics.append(Diagnostic(
                     code="CCE-HCL-001",
