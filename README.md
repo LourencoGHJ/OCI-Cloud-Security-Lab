@@ -1,4 +1,4 @@
-# CloudSentinel
+
 ### Cloud Security Posture & Infrastructure Assurance Platform
 
 [![CI](https://github.com/LourencoGHJ/OCI-Cloud-Security-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/LourencoGHJ/OCI-Cloud-Security-Lab/actions/workflows/ci.yml)
