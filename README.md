@@ -1,84 +1,49 @@
-
+# CloudSentinel
 ### Cloud Security Posture & Infrastructure Assurance Platform
 
 [![CI](https://github.com/LourencoGHJ/OCI-Cloud-Security-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/LourencoGHJ/OCI-Cloud-Security-Lab/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-CloudSentinel is an open-source cloud security engineering lab that validates Infrastructure-as-Code (IaC), detects risky cloud configurations, enforces security guardrails, and produces machine-readable findings and human-readable audit reports.
+CloudSentinel is an open-source security engineering project for inspecting Terraform configurations, identifying selected risky settings, and producing explainable findings. The core workflow runs locally and in GitHub Actions without cloud credentials or paid cloud infrastructure.
 
-The project is designed to demonstrate practical skills across **Cloud Security, DevSecOps, Infrastructure as Code, security automation, and risk reporting** without requiring a paid cloud account for its core test suite.
+> **Status:** Early MVP. The current policy set covers selected AWS Terraform resource patterns. OCI and Azure policy coverage is planned, not yet implemented.
 
-> **Project status:** Initial architecture and foundation. This repository does not yet claim production readiness or real-cloud coverage.
+## Current capabilities
 
-## Why this project exists
+- Parse Terraform HCL using `python-hcl2`.
+- Recursively inspect `.tf` files.
+- Detect selected risky AWS configurations:
+  - `CS-AWS-001`: security group rule containing `0.0.0.0/0`.
+  - `CS-AWS-002`: S3 bucket configured with a public ACL.
+  - `CS-AWS-003`: RDS instance configured as publicly accessible.
+- Emit text or JSON findings.
+- Return a non-zero exit code when findings meet the configured severity threshold.
+- Run automated tests and lint checks in GitHub Actions.
 
-Cloud environments are frequently exposed by preventable configuration mistakes: public storage, unrestricted ingress, weak identity policies, disabled logging, and unencrypted data. CloudSentinel aims to catch these issues before infrastructure is deployed.
-
-## Core capabilities (roadmap)
-
-| Capability | Description | Status |
-|---|---|---|
-| IaC security checks | Inspect Terraform files for risky configuration patterns | In progress |
-| Policy engine | Evaluate configuration against explicit security rules | Planned |
-| Risk scoring | Assign severity and explain the rationale | Planned |
-| JSON/SARIF output | Integrate findings with CI and code-scanning workflows | Planned |
-| HTML audit report | Produce an evidence-based security report | Planned |
-| CI security gate | Fail a pipeline when blocking findings are present | Planned |
-| OCI security examples | OCI-oriented Terraform examples and guardrails | Planned |
-| Regression tests | Test secure and intentionally vulnerable fixtures | Planned |
-
-## Initial architecture
+## Architecture
 
 ```mermaid
 flowchart TD
-    A[Terraform / IaC repository] --> B[CloudSentinel CLI]
-    B --> C[File discovery and parsing]
-    C --> D[Security policy engine]
-    D --> E[Findings and risk scores]
-    E --> F[JSON / SARIF report]
-    E --> G[HTML audit report]
-    F --> H[GitHub Actions security gate]
-    G --> I[Audit evidence]
+    A[Terraform files] --> B[CloudSentinel CLI]
+    B --> C[HCL parser]
+    C --> D[Security policy checks]
+    D --> E[Normalized findings]
+    E --> F[Text or JSON output]
+    E --> G[CI exit status]
 ```
 
-## Technology choices
+## Technology
 
-- **Python** — analysis engine and CLI.
-- **Terraform / HCL** — infrastructure examples and test fixtures.
-- **pytest** — automated regression tests.
-- **GitHub Actions** — continuous integration and security gate.
-- **JSON / SARIF / HTML** — interoperable findings and reporting.
-- **Checkov / Trivy / Gitleaks** — planned complementary scanners; CloudSentinel will focus on explainable custom checks rather than wrapping tools without adding value.
+- Python 3.11+
+- python-hcl2
+- pytest
+- Ruff
+- GitHub Actions
 
-## Repository layout
-
-```text
-.
-├── .github/
-│   └── workflows/
-├── docs/
-│   ├── architecture/
-│   ├── threat-model/
-│   └── decisions/
-├── examples/
-│   ├── terraform/
-│   └── fixtures/
-│       ├── vulnerable/
-│       └── secure/
-├── reports/
-├── src/
-│   └── clouds​​entinel/
-├── tests/
-├── .gitignore
-├── LICENSE
-├── pyproject.toml
-└── README.md
-```
+All core dependencies are open-source. No cloud account, API key, paid scanner, or external service is required for local tests.
 
 ## Quick start
-
-Requirements: Python 3.11 or newer.
 
 ```bash
 git clone https://github.com/LourencoGHJ/OCI-Cloud-Security-Lab.git
@@ -87,29 +52,53 @@ python -m venv .venv
 ```
 
 Linux / macOS:
-
 ```bash
 source .venv/bin/activate
 ```
 
 Windows PowerShell:
-
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-Install development dependencies:
-
+Install and test:
 ```bash
 python -m pip install -e ".[dev]"
 pytest
+ruff check src tests
 ```
 
-The scanner CLI will be documented here as the first functional milestone is implemented.
+Scan the included vulnerable fixture:
+```bash
+cloudsentinel scan examples/fixtures/vulnerable
+cloudsentinel scan examples/fixtures/vulnerable --format json
+```
 
-## Security model
+The default CI threshold is HIGH: critical and high findings fail the scan.
 
-CloudSentinel is an **offline static analysis tool** in its initial phase. It does not connect to cloud accounts, deploy resources, collect credentials, or modify infrastructure. Findings are based on inspected repository content and must be validated against the target provider and deployed environment.
+## Limitations
+
+This is static source analysis, not a live cloud posture assessment. It does not evaluate Terraform variables, module expansion, provider defaults, remote state, deployed resources, or every possible HCL expression. The initial rules are intentionally narrow and must not be interpreted as proof that an environment is secure.
+
+## Development principles
+
+1. Every rule must have a stable ID, rationale, remediation, and regression test.
+2. Findings must identify the file and Terraform resource address.
+3. No cloud credentials are required by the default workflow.
+4. No paid services are required or permitted for core development.
+5. Provider coverage and parser limitations must be documented honestly.
+
+## Roadmap
+
+- [x] Establish Python package and CLI foundation.
+- [x] Replace regex block extraction with an HCL parser.
+- [x] Add initial AWS policy checks and regression tests.
+- [ ] Add structured parse diagnostics.
+- [ ] Add OCI-specific policy checks and realistic fixtures.
+- [ ] Add SARIF output.
+- [ ] Add HTML audit reports.
+- [ ] Add secret scanning and dependency security checks.
+- [ ] Add CI security gate and contribution workflow.
 
 ## License
 
