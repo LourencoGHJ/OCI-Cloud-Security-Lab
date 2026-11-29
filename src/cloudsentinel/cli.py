@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import sys
 
-from clouds​​entinel.scanner import scan_path
+from cloudsentinel.scanner import scan_path
 
 
 def build_parser() -> argparse.ArgumentParser:
