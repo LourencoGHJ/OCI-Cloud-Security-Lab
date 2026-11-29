@@ -14,7 +14,7 @@ def scan_aws_resource(
     address = f"{resource_type}.{resource_name}"
     rules = {
         "aws_security_group": (
-            r'cidr_blocks\s*=\s*\[[^]]*"0\.0\.0\.0/0"[^]]*\]',
+            r'(?:cidr_blocks\s*=\s*\[[^]]*"0\.0\.0\.0/0"[^]]*\]|ipv6_cidr_blocks\s*=\s*\[[^]]*"::/0"[^]]*\])',
             "CS-AWS-001", "Unrestricted IPv4 network range", Severity.HIGH,
             f"{address} contains a rule using 0.0.0.0/0.",
             "Restrict the CIDR range to trusted networks and limit exposed ports and protocols.",
