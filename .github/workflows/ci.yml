@@ -1,4 +1,4 @@
-name: CloudSentinel CI
+name: Cloud CI
 
 on:
   push:
