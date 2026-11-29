@@ -1,7 +1,7 @@
 """Machine-readable and human-readable report generation."""
 
-from html import escape
 import json
+from html import escape
 from pathlib import Path
 from typing import Any
 
