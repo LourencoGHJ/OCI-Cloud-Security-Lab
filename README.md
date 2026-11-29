@@ -1,84 +1,51 @@
+# Cloud CI
 
 ### Cloud Infrastructure Security & Continuous Integration
 
-[![CI](https://github.com/LourencoGHJ/OCI-Cloud-Security-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/LourencoGHJ/OCI-Cloud-Security-Lab/actions/workflows/ci.yml)
+[![Cloud CI](https://github.com/LourencoGHJ/OCI-Cloud-Security-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/LourencoGHJ/OCI-Cloud-Security-Lab/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Cloud CI is an open-source cloud security engineering lab that validates Infrastructure-as-Code (IaC), detects risky cloud configurations, enforces security guardrails, and produces machine-readable findings and human-readable audit reports.
+**Cloud CI** is an open-source project for static security analysis of cloud infrastructure configuration. It inspects Terraform files, detects selected risky AWS settings, and produces actionable findings that can be used locally or in a CI pipeline.
 
-The project is designed to demonstrate practical skills across **Cloud Security, DevSecOps, Infrastructure as Code, security automation, and risk reporting** without requiring a paid cloud account for its core test suite.
+The project is designed to demonstrate practical engineering across **Cloud Security, DevSecOps, Infrastructure as Code, Python automation, and secure CI/CD**.
 
-> **Project status:** Initial architecture and foundation. This repository does not yet claim production readiness or real-cloud coverage.
+> **Project status:** Early MVP. The current implementation uses narrow, transparent source-pattern checks. It is not a complete HCL semantic analyzer and does not assess live cloud environments.
 
-## Why this project exists
+## Current capabilities
 
-Cloud environments are frequently exposed by preventable configuration mistakes: public storage, unrestricted ingress, weak identity policies, disabled logging, and unencrypted data. Cloud CI aims to catch these issues before infrastructure is deployed.
+- Recursively discover Terraform `.tf` files.
+- Detect selected risky AWS configurations:
+  - `CS-AWS-001`: security group rule containing `0.0.0.0/0`.
+  - `CS-AWS-002`: S3 bucket configured with a public ACL.
+  - `CS-AWS-003`: RDS instance configured as publicly accessible.
+- Produce human-readable text or JSON findings.
+- Return a non-zero exit code when findings meet the configured severity threshold.
+- Run automated tests and lint checks through GitHub Actions.
 
-## Core capabilities (roadmap)
-
-| Capability | Description | Status |
-|---|---|---|
-| IaC security checks | Inspect Terraform files for risky configuration patterns | In progress |
-| Policy engine | Evaluate configuration against explicit security rules | Planned |
-| Risk scoring | Assign severity and explain the rationale | Planned |
-| JSON/SARIF output | Integrate findings with CI and code-scanning workflows | Planned |
-| HTML audit report | Produce an evidence-based security report | Planned |
-| CI security gate | Fail a pipeline when blocking findings are present | Planned |
-| OCI security examples | OCI-oriented Terraform examples and guardrails | Planned |
-| Regression tests | Test secure and intentionally vulnerable fixtures | Planned |
-
-## Initial architecture
+## Architecture
 
 ```mermaid
 flowchart TD
-    A[Terraform / IaC repository] --> B[Cloud CI CLI]
-    B --> C[File discovery and parsing]
-    C --> D[Security policy engine]
-    D --> E[Findings and risk scores]
-    E --> F[JSON / SARIF report]
-    E --> G[HTML audit report]
-    F --> H[GitHub Actions security gate]
-    G --> I[Audit evidence]
+    A[Terraform repository] --> B[Cloud CI CLI]
+    B --> C[File discovery]
+    C --> D[Security checks]
+    D --> E[Normalized findings]
+    E --> F[Text or JSON output]
+    E --> G[CI exit status]
 ```
 
-## Technology choices
+## Technology
 
-- **Python** — analysis engine and CLI.
-- **Terraform / HCL** — infrastructure examples and test fixtures.
-- **pytest** — automated regression tests.
-- **GitHub Actions** — continuous integration and security gate.
-- **JSON / SARIF / HTML** — interoperable findings and reporting.
-- **Checkov / Trivy / Gitleaks** — planned complementary scanners; Cloud CI will focus on explainable custom checks rather than wrapping tools without adding value.
+- Python 3.11+
+- pytest
+- Ruff
+- Terraform / HCL fixtures
+- GitHub Actions
 
-## Repository layout
-
-```text
-.
-├── .github/
-│   └── workflows/
-├── docs/
-│   ├── architecture/
-│   ├── threat-model/
-│   └── decisions/
-├── examples/
-│   ├── terraform/
-│   └── fixtures/
-│       ├── vulnerable/
-│       └── secure/
-├── reports/
-├── src/
-│   └── clouds​​entinel/
-├── tests/
-├── .gitignore
-├── LICENSE
-├── pyproject.toml
-└── README.md
-```
+All core development and tests run locally. No cloud account, API key, paid scanner, or paid cloud infrastructure is required.
 
 ## Quick start
-
-Requirements: Python 3.11 or newer.
 
 ```bash
 git clone https://github.com/LourencoGHJ/OCI-Cloud-Security-Lab.git
@@ -86,30 +53,51 @@ cd OCI-Cloud-Security-Lab
 python -m venv .venv
 ```
 
-Linux / macOS:
+Activate the environment:
 
+**Linux / macOS**
 ```bash
 source .venv/bin/activate
 ```
 
-Windows PowerShell:
-
+**Windows PowerShell**
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-Install development dependencies:
+Install and test:
 
 ```bash
 python -m pip install -e ".[dev]"
 pytest
+ruff check src tests
 ```
 
-The scanner CLI will be documented here as the first functional milestone is implemented.
+Scan the included fixtures:
 
-## Security model
+```bash
+cloud-ci scan examples/fixtures/vulnerable
+cloud-ci scan examples/fixtures/vulnerable --format json
+cloud-ci scan examples/fixtures/secure
+```
 
-Cloud CI is an **offline static analysis tool** in its initial phase. It does not connect to cloud accounts, deploy resources, collect credentials, or modify infrastructure. Findings are based on inspected repository content and must be validated against the target provider and deployed environment.
+The default failure threshold is **HIGH**: CRITICAL and HIGH findings return exit code 1.
+
+## Security boundaries and limitations
+
+Cloud CI performs offline static source analysis. It does not connect to cloud accounts, deploy resources, collect credentials, or modify infrastructure. It does not resolve Terraform variables, expand modules, evaluate dynamic blocks, apply provider defaults, or inspect deployed resources. A clean result is not proof that an environment is secure.
+
+## Roadmap
+
+- [x] Establish Python package and CLI foundation.
+- [x] Add initial AWS configuration checks.
+- [x] Add secure and intentionally vulnerable fixtures.
+- [x] Add automated tests and CI quality checks.
+- [ ] Add structured parser diagnostics.
+- [ ] Add broader Terraform/HCL semantic analysis.
+- [ ] Add OCI and Azure policy coverage.
+- [ ] Add SARIF output and HTML audit reports.
+- [ ] Add CI security gate configuration and contribution guidance.
 
 ## License
 
