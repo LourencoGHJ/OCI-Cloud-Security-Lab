@@ -6,7 +6,7 @@ module outputs, provider defaults, dynamic blocks, or deployed state.
 
 | Rule | Resource | Detection | Severity |
 |---|---|---|---|
-| CS-AWS-001 | `aws_security_group` | A `cidr_blocks` list contains `0.0.0.0/0` | HIGH |
+| CS-AWS-001 | `aws_security_group` | A `cidr_blocks` list contains `0.0.0.0/0` or an `ipv6_cidr_blocks` list contains `::/0` | HIGH |
 | CS-AWS-002 | `aws_s3_bucket` | An ACL is `public-read` or `public-read-write` | CRITICAL |
 | CS-AWS-003 | `aws_db_instance` | `publicly_accessible = true` | HIGH |
 
