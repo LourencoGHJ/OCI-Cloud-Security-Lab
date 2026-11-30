@@ -14,6 +14,56 @@ _RESOURCE_RE = re.compile(
 )
 
 
+def _mask_comments(text: str) -> str:
+    """Replace HCL comments with spaces while preserving offsets and line breaks."""
+    chars = list(text)
+    index = 0
+    quote = None
+    escaped = False
+    while index < len(chars):
+        char = chars[index]
+        nxt = chars[index + 1] if index + 1 < len(chars) else ""
+        if quote:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == quote:
+                quote = None
+            index += 1
+            continue
+        if char in ('"', "'"):
+            quote = char
+            index += 1
+            continue
+        if char == "# " or char == "#":
+            while index < len(chars) and chars[index] != "\n":
+                chars[index] = " "
+                index += 1
+            continue
+        if char == "/" and nxt == "/":
+            while index < len(chars) and chars[index] != "\n":
+                chars[index] = " "
+                index += 1
+            continue
+        if char == "/" and nxt == "*":
+            chars[index] = " "
+            chars[index + 1] = " "
+            index += 2
+            while index < len(chars):
+                if chars[index] == "*" and index + 1 < len(chars) and chars[index + 1] == "/":
+                    chars[index] = " "
+                    chars[index + 1] = " "
+                    index += 2
+                    break
+                if chars[index] != "\n":
+                    chars[index] = " "
+                index += 1
+            continue
+        index += 1
+    return "".join(chars)
+
+
 def _matching_brace(text: str, opening: int) -> int | None:
     """Find a matching closing brace while ignoring comments and quoted strings."""
     depth = 1
@@ -61,7 +111,8 @@ def _matching_brace(text: str, opening: int) -> int | None:
 
 def _resources(text: str):
     """Yield resource type, name, body, resource line, body offset, and validity."""
-    for match in _RESOURCE_RE.finditer(text):
+    searchable = _mask_comments(text)
+    for match in _RESOURCE_RE.finditer(searchable):
         opening = match.end() - 1
         closing = _matching_brace(text, opening)
         line = text.count("\n", 0, match.start()) + 1
