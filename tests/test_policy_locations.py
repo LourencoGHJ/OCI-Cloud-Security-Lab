@@ -36,6 +36,21 @@ def test_braces_inside_comments_and_strings_do_not_close_resource(tmp_path: Path
     assert len(findings) == 1
     assert findings[0].line == 4
 
+
+def test_ignores_resource_declarations_inside_comments(tmp_path: Path):
+    source = tmp_path / "comment.tf"
+    source.write_text(
+        '# resource "aws_s3_bucket" "commented" { acl = "public-read" }\n'
+        '// resource "aws_db_instance" "also_commented" { publicly_accessible = true }\n'
+        '/* resource "aws_security_group" "hidden" {\n'
+        '  ingress { cidr_blocks = ["0.0.0.0/0"] }\n'
+        '} */\n',
+        encoding="utf-8",
+    )
+
+    assert scan_path(tmp_path) == []
+
+
 def test_detects_public_ipv6_security_group_range(tmp_path: Path):
     source = tmp_path / "ipv6.tf"
     source.write_text(
