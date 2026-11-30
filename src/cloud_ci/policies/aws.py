@@ -1,8 +1,7 @@
 """AWS Terraform policies evaluated against parsed HCL attributes.
 
-These checks intentionally distinguish literal values from expressions that cannot
-be resolved without Terraform evaluation. They do not claim to evaluate variables,
-module outputs, provider defaults, or deployed state.
+These checks distinguish literal values from expressions that cannot be resolved
+without Terraform evaluation. They do not evaluate variables, modules, or state.
 """
 
 from pathlib import Path
@@ -79,8 +78,7 @@ def scan_aws_document(document: dict[str, Any], source: str, path: Path) -> list
                             for cidr in sorted(public_cidrs):
                                 evidence = f'{key} = ["{cidr}"]'
                                 findings.append(_finding(
-                                    "CS-AWS-001",
-                                    "Unrestricted public network range",
+                                    "CS-AWS-001", "Unrestricted public network range",
                                     Severity.HIGH,
                                     f"{address} permits traffic from or to {cidr}.",
                                     "Restrict the CIDR range to trusted networks and limit exposed "
@@ -89,7 +87,7 @@ def scan_aws_document(document: dict[str, Any], source: str, path: Path) -> list
                                 ))
                 elif resource_type == "aws_s3_bucket":
                     acl = attributes.get("acl")
-                    if acl in {"public-read", "public-read-write"}:
+                    if isinstance(acl, str) and acl in {"public-read", "public-read-write"}:
                         evidence = f'acl = "{acl}"'
                         findings.append(_finding(
                             "CS-AWS-002", "Public S3 bucket ACL", Severity.CRITICAL,
@@ -137,13 +135,12 @@ def scan_aws_document(document: dict[str, Any], source: str, path: Path) -> list
                                 path, address, source, evidence,
                             ))
                 elif resource_type == "aws_s3_bucket_public_access_block":
-                    public_flags = (
+                    for flag in (
                         "block_public_acls",
                         "block_public_policy",
                         "ignore_public_acls",
                         "restrict_public_buckets",
-                    )
-                    for flag in public_flags:
+                    ):
                         if attributes.get(flag) is False:
                             evidence = f"{flag} = false"
                             findings.append(_finding(
