@@ -2,13 +2,16 @@
 
 ## Current design
 
-Provider checks live in separate modules under `src/cloud_ci/policies/`. The scanner
-is responsible for file discovery and resource-block extraction; provider policy
-modules evaluate the extracted resource body and return normalized `Finding` objects.
+The scanner discovers Terraform files, validates HCL2 syntax with the locally installed
+`python-hcl2` parser, extracts resource blocks for source locations, and routes supported
+resources to provider-specific policy modules under `src/cloud_ci/policies/`.
+
+The parser prevents malformed HCL from being treated as a successful scan. It does not
+evaluate Terraform expressions or resolve values.
 
 The current AWS module supports:
 
-- `CS-AWS-001`: public IPv4 CIDR in a security-group `cidr_blocks` attribute.
+- `CS-AWS-001`: public IPv4 or IPv6 CIDR in a security-group rule.
 - `CS-AWS-002`: public-read or public-read-write ACL in an S3 bucket resource.
 - `CS-AWS-003`: `publicly_accessible = true` in an RDS instance resource.
 
@@ -24,8 +27,8 @@ policy implementation.
 
 ## Known limitations
 
-The current resource extractor is not an HCL parser. It does not evaluate variables,
-locals, expressions, module outputs, dynamic blocks, or provider defaults. Regex
-checks can miss equivalent configurations and must be treated as narrow indicators.
-A maintained HCL parser and explicit unsupported-expression diagnostics are planned
-before broad Terraform compatibility is claimed.
+HCL syntax validation is parser-backed, but security policy evaluation remains based on
+narrow source patterns. The scanner does not evaluate variables, locals, expressions,
+module outputs, dynamic blocks, or provider defaults. It can therefore miss equivalent
+configurations expressed indirectly. A future policy engine should consume parsed
+resource attributes and distinguish literal values from unevaluated expressions.
