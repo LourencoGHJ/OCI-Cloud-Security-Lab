@@ -33,3 +33,18 @@ jobs:
 
       - name: Lint
         run: ruff check src tests
+
+      - name: Scan secure fixture
+        run: cloud-ci scan examples/fixtures/secure
+
+      - name: Verify vulnerable fixture fails at the configured threshold
+        shell: bash
+        run: |
+          set +e
+          cloud-ci scan examples/fixtures/vulnerable
+          status=$?
+          set -e
+          if [ "$status" -ne 1 ]; then
+            echo "Expected exit code 1 for the vulnerable fixture, got $status"
+            exit 1
+          fi
