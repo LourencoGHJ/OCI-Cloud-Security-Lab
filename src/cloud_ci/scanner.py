@@ -3,6 +3,8 @@
 import re
 from pathlib import Path
 
+import hcl2
+
 from cloud_ci.models import Diagnostic, Finding, ScanResult
 from cloud_ci.policies.aws import scan_aws_resource
 
@@ -72,6 +74,15 @@ def _resources(text: str):
         )
 
 
+def _validate_hcl(text: str) -> str | None:
+    """Return a parser error for invalid HCL, or None when syntax is valid."""
+    try:
+        hcl2.loads(text)
+    except Exception as exc:  # Parser exception types vary between Lark releases.
+        return str(exc).splitlines()[0][:300] or exc.__class__.__name__
+    return None
+
+
 def scan_terraform_file(path: Path) -> list[Finding]:
     """Inspect one Terraform file using registered provider policy modules."""
     text = path.read_text(encoding="utf-8")
@@ -105,13 +116,30 @@ def scan_project(root: Path) -> ScanResult:
             ))
             continue
         scanned.append(str(path))
-        for resource_type, resource_name, _body, _line, _offset, valid in _resources(text):
-            if not valid:
+        resources = list(_resources(text))
+        unclosed = [
+            (resource_type, resource_name)
+            for resource_type, resource_name, _body, _line, _offset, valid in resources
+            if not valid
+        ]
+        if unclosed:
+            for resource_type, resource_name in unclosed:
                 diagnostics.append(Diagnostic(
                     code="CCE-HCL-001",
                     message=f"Unclosed resource block: {resource_type}.{resource_name}",
                     file_path=str(path),
                 ))
+            continue
+
+        parser_error = _validate_hcl(text)
+        if parser_error:
+            diagnostics.append(Diagnostic(
+                code="CCE-HCL-002",
+                message=f"Invalid Terraform/HCL syntax: {parser_error}",
+                file_path=str(path),
+            ))
+            continue
+
         try:
             findings.extend(scan_terraform_file(path))
         except (OSError, UnicodeError) as exc:
