@@ -7,26 +7,26 @@
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 **Cloud CI** is an open-source, offline security scanner for selected cloud infrastructure
-configurations written in Terraform. It identifies a deliberately limited set of risky
-AWS resource settings and emits findings that can be consumed locally or by CI pipelines.
+configurations written in Terraform. It validates HCL syntax, inspects selected AWS
+resource settings, and emits actionable findings for local use and CI pipelines.
 
 The project demonstrates practical engineering across Cloud Security, DevSecOps,
 Infrastructure as Code, Python automation, security testing, and CI/CD.
 
-> **Project status: early MVP.** Checks are source-pattern based and limited to the
-> documented rules below. Cloud CI is not yet a complete HCL semantic analyzer and
-> does not assess live cloud environments.
+> **Project status: early MVP.** HCL syntax is validated with the MIT-licensed
+> `python-hcl2` parser. The security policies remain deliberately limited and do not
+> evaluate Terraform variables, module expansion, provider defaults, or deployed resources.
 
 ## Current capabilities
 
 - Recursively discover Terraform `.tf` files.
+- Parse and validate HCL2 syntax before applying security checks.
+- Report unreadable files, unclosed resource blocks, and HCL parser errors as diagnostics.
 - Detect selected risky AWS source configurations:
   - `CS-AWS-001`: an AWS security group contains `0.0.0.0/0` in `cidr_blocks` or `::/0` in `ipv6_cidr_blocks`.
   - `CS-AWS-002`: an S3 bucket resource uses a `public-read` or `public-read-write` ACL.
   - `CS-AWS-003`: an RDS instance sets `publicly_accessible = true`.
 - Include evidence, resource address, source file, and remediation guidance in findings.
-- Report unreadable files and unclosed resource blocks as diagnostics rather than silently
-  treating them as clean scans.
 - Generate text, JSON, SARIF 2.1.0, and self-contained HTML reports.
 - Return a configurable non-zero exit code when findings meet the selected severity.
 - Run automated tests and lint checks through GitHub Actions.
@@ -36,19 +36,16 @@ Infrastructure as Code, Python automation, security testing, and CI/CD.
 ```mermaid
 flowchart TD
     A[Terraform source] --> B[File discovery]
-    B --> C[Resource block extraction]
-    C --> D[AWS source-level checks]
-    D --> E[Findings and diagnostics]
-    E --> F[Text / JSON / SARIF / HTML]
-    E --> G[CI exit status]
+    B --> C[HCL2 syntax parser]
+    C --> D[Resource block extraction]
+    D --> E[AWS source-level policies]
+    E --> F[Findings and diagnostics]
+    F --> G[Text / JSON / SARIF / HTML]
+    F --> H[CI exit status]
 ```
 
-Provider-specific checks are isolated under `src/cloud_ci/policies/`; the AWS policy
-catalogue and policy-engine design are documented under `docs/`.
-
-The current extractor handles balanced resource blocks and ignores braces inside
-quoted strings and comments. It does **not** fully interpret HCL expressions,
-variables, modules, provider defaults, dynamic blocks, or deployed resources.
+Provider-specific checks live under `src/cloud_ci/policies/`. HCL parsing is performed
+locally by `python-hcl2`; no remote service or cloud credentials are involved.
 
 ## Quick start
 
@@ -82,8 +79,6 @@ ruff check src tests
 
 ## Usage
 
-Scan the included fixtures:
-
 ```bash
 cloud-ci scan examples/fixtures/vulnerable
 cloud-ci scan examples/fixtures/vulnerable --format json
@@ -97,28 +92,13 @@ The default failure threshold is **HIGH**: CRITICAL and HIGH findings return exi
 to change the threshold. Analysis diagnostics return exit code `2`, because an incomplete
 scan must not be reported as a clean result.
 
-### Exit codes
-
-| Code | Meaning |
-|---|---|
-| `0` | Scan completed; no finding met the configured threshold |
-| `1` | One or more findings met the configured threshold |
-| `2` | Invalid input, report-write failure, or incomplete analysis diagnostics |
-
-## Reports
-
-- **Text:** concise terminal output.
-- **JSON:** summary, findings, and diagnostics.
-- **SARIF 2.1.0:** findings for compatible code-scanning integrations.
-- **HTML:** self-contained report suitable for sharing as a local artifact.
-
 ## Security boundaries and limitations
 
-Cloud CI performs offline static source analysis. It does not connect to cloud accounts,
-deploy resources, collect credentials, or modify infrastructure. It does not resolve
-Terraform variables, expand modules, evaluate dynamic blocks, apply provider defaults,
-or inspect deployed resources. The current checks may miss equivalent configurations
-expressed through variables, locals, modules, or alternative HCL forms.
+Cloud CI performs offline static source analysis. The parser validates HCL syntax, but
+the current policies are still narrow source-pattern checks. The scanner does not resolve
+Terraform variables, evaluate expressions, expand modules, apply provider defaults,
+or inspect deployed resources. Equivalent configurations expressed through variables,
+locals, modules, or dynamic blocks may not be detected.
 
 A clean result is **not proof** that an environment is secure. Findings require review
 in the context of network controls, identity policies, and intended architecture.
