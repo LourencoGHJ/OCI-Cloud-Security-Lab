@@ -90,6 +90,18 @@ def test_detects_s3_public_access_block_disabled(tmp_path: Path):
     assert findings[0].rule_id == "CS-AWS-007"
 
 
+def test_does_not_flag_unresolved_expression_as_literal(tmp_path: Path):
+    source = tmp_path / "db.tf"
+    source.write_text(
+        'variable "public_db" { default = true }\n'
+        'resource "aws_db_instance" "main" {\n'
+        '  publicly_accessible = var.public_db\n'
+        '}\n',
+        encoding="utf-8",
+    )
+    assert scan_path(tmp_path) == []
+
+
 def test_reports_invalid_hcl(tmp_path: Path):
     source = tmp_path / "invalid.tf"
     source.write_text('resource "aws_s3_bucket" "bad" { acl = }\n', encoding="utf-8")
